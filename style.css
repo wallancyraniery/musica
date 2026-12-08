@@ -207,13 +207,19 @@ header, main, footer { position: relative; z-index: 1; }
   100% { transform: translate(-4%, 8%); }
 }
 
-/* escurece só a parte de baixo, abaixo das mãos */
+/* escurece só a parte de baixo, abaixo das mãos:
+   quase sólido atrás do nome, some antes de chegar nas mãos */
 .abertura-foto::after {
   content: "";
   position: absolute;
   inset: auto 0 0 0;
-  height: 34%;
-  background: linear-gradient(to top, var(--carvao) 18%, transparent);
+  height: 36%;
+  background: linear-gradient(to top,
+    var(--carvao) 0%,
+    rgba(36, 40, 35, 0.96) 45%,
+    rgba(36, 40, 35, 0.75) 68%,
+    rgba(36, 40, 35, 0.3) 86%,
+    transparent 100%);
 }
 
 .abertura-texto {
@@ -415,7 +421,8 @@ header, main, footer { position: relative; z-index: 1; }
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
-  padding: 2vh calc(50% - var(--altura) / 2);
+  /* meia tela de folga dos dois lados: qualquer foto, vertical ou quadrada, pode ficar no centro */
+  padding: 2vh 50%;
   scrollbar-width: none;
   cursor: grab;
   outline-offset: -2px;
@@ -552,6 +559,23 @@ header, main, footer { position: relative; z-index: 1; }
 .rodape a { text-underline-offset: 0.2em; overflow-wrap: anywhere; }
 
 .rodape p { margin: 0; opacity: 0.65; font-size: 0.8rem; }
+
+/* Celular: menos vazio depois do vídeo e depois da frase */
+
+@media not all and (min-width: 900px) and (min-aspect-ratio: 5/4) {
+  .ouvir { padding-bottom: 3vh; }
+
+  /* a frase fica numa faixa mais baixa no meio da tela, sem sobra em cima e embaixo */
+  .js .frase { height: calc(var(--tela) * 1.6); }
+
+  .js .frase-palco {
+    top: calc(var(--tela) * 0.27);
+    height: calc(var(--tela) * 0.46);
+    padding: 0 6vw;
+  }
+
+  .galeria { padding-top: 3vh; }
+}
 
 /* Computador: foto de um lado, texto do outro */
 

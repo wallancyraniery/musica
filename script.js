@@ -208,12 +208,17 @@ trilho.addEventListener("scroll", () => {
   esperaCentro = requestAnimationFrame(() => escolherCentro(false));
 }, { passive: true });
 
-// Começa com a primeira foto no centro
-addEventListener("load", () => {
-  trilho.scrollLeft = 0;
+// Começa com a primeira foto (a roxa) no centro
+function centralizarPrimeira() {
+  const primeira = trilho.querySelector(".slide");
+  if (!primeira) return;
+  const r = primeira.getBoundingClientRect();
+  const t = trilho.getBoundingClientRect();
+  trilho.scrollLeft += (r.left + r.width / 2) - (t.left + t.width / 2);
   escolherCentro(true);
-});
-escolherCentro(true);
+}
+addEventListener("load", centralizarPrimeira);
+centralizarPrimeira();
 
 // Clique numa foto lateral: ela vem para o centro
 trilho.addEventListener("click", (e) => {
@@ -261,7 +266,7 @@ pedido.addEventListener("submit", (e) => {
   const dados = new FormData(pedido);
   const [ano, mes, dia] = String(dados.get("data")).split("-");
   const mensagem = [
-    "Olá, Wallancy! Quero te chamar para tocar.",
+    "Oi, Raniery! Quero te chamar para tocar.",
     `Data: ${dia}/${mes}/${ano}`,
     `Cidade: ${String(dados.get("cidade")).trim()}`,
     `Tipo de evento: ${String(dados.get("evento")).trim()}`,
