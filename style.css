@@ -1,0 +1,233 @@
+/* Wallancy Raniery — celular primeiro */
+
+@font-face {
+  font-family: "Fraunces";
+  src: url("fontes/Fraunces144pt-Black.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --carvao: #242823;
+  --creme: #DDD4C2;
+  --laranja: #F57A08;
+  --tela: 100vh;
+}
+
+@supports (height: 100svh) {
+  :root { --tela: 100svh; }
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--carvao); }
+
+body {
+  margin: 0;
+  background: var(--carvao);
+  color: var(--creme);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+img, video { display: block; max-width: 100%; height: auto; }
+
+a { color: var(--creme); }
+
+:focus-visible { outline: 3px solid var(--laranja); outline-offset: 3px; }
+
+/* 1. Abertura: foto na tela inteira, nome embaixo */
+
+.abertura {
+  position: relative;
+  height: var(--tela);
+  overflow: hidden;
+}
+
+.abertura-foto {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* puxa para a direita para a mão no braço do violão não ser cortada */
+  object-position: 67% 50%;
+}
+
+/* degradê só na parte de baixo, abaixo das mãos */
+.abertura::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 30%;
+  background: linear-gradient(to top, var(--carvao) 15%, transparent);
+  pointer-events: none;
+}
+
+.nome {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 0 4vw 3vh;
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 900;
+  font-size: min(18vw, 9.5vh);
+  line-height: 0.82;
+  letter-spacing: -0.02em;
+}
+
+.nome span { display: block; }
+
+/* 2. Vídeo */
+
+.video {
+  padding: 12vh 4vw;
+}
+
+.video video {
+  width: 100%;
+  max-width: 564px;
+  margin: 0 auto;
+  background: #000;
+}
+
+/* 3. Serra e sorriso: nunca maiores que 720px */
+
+.retratos {
+  display: grid;
+  /* minmax(0, ...) impede a coluna de crescer até os 720px da foto */
+  grid-template-columns: minmax(0, 720px);
+  justify-content: center;
+  gap: 4vw;
+  padding: 0 4vw 12vh;
+  justify-items: center;
+}
+
+.retratos img { width: 100%; max-width: 720px; }
+
+/* 4. Palco: foto na tela inteira, botão Shows */
+
+.palco {
+  position: relative;
+  height: var(--tela);
+  overflow: hidden;
+}
+
+.palco-foto {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+
+.palco::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 40%;
+  background: linear-gradient(to top, var(--carvao) 20%, transparent);
+  pointer-events: none;
+}
+
+.contato {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  padding: 0 4vw 6vh;
+}
+
+.botao {
+  display: inline-block;
+  padding: 0.25em 0.7em 0.3em;
+  background: var(--laranja);
+  color: var(--carvao);
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 900;
+  font-size: clamp(2.5rem, 12vw, 4.5rem);
+  line-height: 1;
+  text-decoration: none;
+}
+
+.contato ul {
+  list-style: none;
+  margin: 1.25rem 0 0;
+  padding: 0;
+}
+
+.contato li + li { margin-top: 0.4rem; }
+
+.contato ul a {
+  font-size: 1.05rem;
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+}
+
+footer {
+  padding: 2rem 4vw 3rem;
+  font-size: 0.875rem;
+  opacity: 0.8;
+}
+
+footer p { margin: 0; }
+
+/* Computador: foto de um lado, nome ou contato do outro */
+
+@media (min-width: 900px) and (min-aspect-ratio: 5/4) {
+
+  .abertura {
+    display: flex;
+    align-items: flex-end;
+  }
+
+  .abertura-foto {
+    width: auto;
+    height: 100%;
+    max-width: none;
+    flex: none;
+  }
+
+  .abertura::after { display: none; }
+
+  .nome {
+    position: static;
+    padding: 0 0 6vh 0;
+    /* o nome ocupa o espaço que sobra ao lado da foto (foto = 80% da altura) */
+    font-size: min(calc((100vw - 0.8 * var(--tela)) / 4.9), 24vh);
+  }
+
+  .retratos {
+    grid-template-columns: repeat(2, minmax(0, 720px));
+    justify-content: center;
+    gap: 2rem;
+  }
+
+  .palco {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: flex-end;
+  }
+
+  .palco-foto {
+    width: auto;
+    height: 100%;
+    max-width: none;
+    flex: none;
+  }
+
+  .palco::after { display: none; }
+
+  .contato {
+    position: static;
+    flex: 1;
+    padding: 0 3rem 8vh 4vw;
+    text-align: right;
+  }
+
+  .botao { font-size: clamp(3rem, 7vw, 7rem); }
+
+  .contato ul a { font-size: 1.25rem; }
+}
