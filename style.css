@@ -1,4 +1,4 @@
-/* Wallancy Raniery — celular primeiro */
+/* Wallancy Raniery — a página é um palco. Celular primeiro. */
 
 @font-face {
   font-family: "Fraunces";
@@ -8,11 +8,20 @@
   font-display: swap;
 }
 
+/* registrar as cores permite que a luz mude de cor com transição suave */
+@property --luz         { syntax: "<color>"; inherits: true; initial-value: #E9A23B; }
+@property --luz-galeria { syntax: "<color>"; inherits: true; initial-value: #DDD4C2; }
+
 :root {
   --carvao: #242823;
   --creme: #DDD4C2;
   --laranja: #F57A08;
+  --linha: rgba(221, 212, 194, 0.16);
+  --vidro: rgba(36, 40, 35, 0.58);
+  --menu: 52px;
   --tela: 100vh;
+  --suave: cubic-bezier(0.22, 0.61, 0.36, 1);
+  transition: --luz 1.4s var(--suave);
 }
 
 @supports (height: 100svh) {
@@ -21,7 +30,12 @@
 
 * { box-sizing: border-box; }
 
-html { background: var(--carvao); }
+html {
+  background: var(--carvao);
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--menu);
+  -webkit-text-size-adjust: 100%;
+}
 
 body {
   margin: 0;
@@ -29,15 +43,126 @@ body {
   color: var(--creme);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 
-img, video { display: block; max-width: 100%; height: auto; }
+img, video { display: block; max-width: 100%; }
 
 a { color: var(--creme); }
 
-:focus-visible { outline: 3px solid var(--laranja); outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--laranja); outline-offset: 3px; border-radius: 4px; }
 
-/* 1. Abertura: foto na tela inteira, nome embaixo */
+/* Luz de palco fixa, atrás de tudo */
+
+.luz {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 55% at 50% -12%, color-mix(in srgb, var(--luz) 34%, transparent), transparent 68%),
+    radial-gradient(70% 40% at 50% 112%, color-mix(in srgb, var(--luz) 14%, transparent), transparent 70%);
+}
+
+header, main, footer { position: relative; z-index: 1; }
+
+/* Botões */
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0.7em 1.3em;
+  border: 1px solid var(--laranja);
+  border-radius: 999px;
+  background: var(--laranja);
+  color: var(--carvao);
+  font: 600 1rem/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.25s var(--suave), background-color 0.25s, color 0.25s;
+}
+
+.botao:hover { transform: translateY(-1px); }
+.botao:active { transform: translateY(1px) scale(0.98); }
+
+.botao-linha {
+  background: rgba(36, 40, 35, 0.35);
+  border-color: rgba(221, 212, 194, 0.55);
+  color: var(--creme);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.rotulo {
+  margin: 0 0 1.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+/* 1. Menu fixo, fino e translúcido */
+
+.menu {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 10;
+  height: var(--menu);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 max(4vw, env(safe-area-inset-left));
+  background: var(--vidro);
+  border-bottom: 1px solid var(--linha);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+}
+
+.menu-nome {
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 900;
+  font-size: 1.05rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.menu ul {
+  display: flex;
+  gap: 0.25rem;
+  margin: 0 0 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.menu ul a {
+  display: block;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  text-decoration: none;
+  opacity: 0.8;
+  transition: opacity 0.3s, border-color 0.3s, background-color 0.3s;
+}
+
+.menu ul a:hover,
+.menu ul a[aria-current="true"] {
+  opacity: 1;
+  border-color: var(--linha);
+  background: rgba(221, 212, 194, 0.06);
+}
+
+@media (max-width: 430px) {
+  .menu-nome { display: none; }
+  .menu ul { margin: 0 auto; }
+}
+
+/* 2. Abertura */
 
 .abertura {
   position: relative;
@@ -46,188 +171,455 @@ a { color: var(--creme); }
 }
 
 .abertura-foto {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.abertura-foto img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  /* puxa para a direita para a mão no braço do violão não ser cortada */
+  /* enquadramento conferido em 360 e 390: rosto e as duas mãos aparecem */
   object-position: 67% 50%;
+  transform-origin: 48% 45%;
+  animation: zoom 28s var(--suave) infinite alternate;
 }
 
-/* degradê só na parte de baixo, abaixo das mãos */
-.abertura::after {
-  content: "";
+@keyframes zoom {
+  from { transform: scale(1); }
+  to   { transform: scale(1.04); }
+}
+
+/* luz âmbar que passeia devagar */
+.ambar {
   position: absolute;
-  inset: auto 0 0 0;
-  height: 30%;
-  background: linear-gradient(to top, var(--carvao) 15%, transparent);
+  inset: -30%;
+  background: radial-gradient(circle at 50% 50%, rgba(233, 162, 59, 0.42), transparent 38%);
+  mix-blend-mode: screen;
+  animation: ambar 22s ease-in-out infinite alternate;
   pointer-events: none;
 }
 
-.nome {
+@keyframes ambar {
+  0%   { transform: translate(-14%, -16%); }
+  50%  { transform: translate(10%, -6%); }
+  100% { transform: translate(-4%, 8%); }
+}
+
+/* escurece só a parte de baixo, abaixo das mãos */
+.abertura-foto::after {
+  content: "";
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: auto 0 0 0;
+  height: 34%;
+  background: linear-gradient(to top, var(--carvao) 18%, transparent);
+}
+
+.abertura-texto {
+  position: absolute;
+  inset: auto 0 0 0;
   z-index: 1;
-  margin: 0;
-  padding: 0 4vw 3vh;
+  padding: 0 5vw max(3.5vh, env(safe-area-inset-bottom));
+}
+
+.nome {
+  margin: 0 0 0.9rem;
   font-family: "Fraunces", Georgia, serif;
   font-weight: 900;
-  font-size: min(18vw, 9.5vh);
+  font-size: min(17vw, 8.5vh);
   line-height: 0.82;
   letter-spacing: -0.02em;
 }
 
 .nome span { display: block; }
 
-/* 2. Vídeo */
-
-.video {
-  padding: 12vh 4vw;
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
 }
 
-.video video {
-  width: 100%;
-  max-width: 564px;
-  margin: 0 auto;
-  background: #000;
-}
+/* 3. Ouvir: player próprio */
 
-/* 3. Serra e sorriso: nunca maiores que 720px */
-
-.retratos {
+.ouvir {
+  padding: 5vh 5vw 12vh;
   display: grid;
-  /* minmax(0, ...) impede a coluna de crescer até os 720px da foto */
-  grid-template-columns: minmax(0, 720px);
-  justify-content: center;
-  gap: 4vw;
-  padding: 0 4vw 12vh;
   justify-items: center;
 }
 
-.retratos img { width: 100%; max-width: 720px; }
-
-/* 4. Palco: foto na tela inteira, botão Shows */
-
-.palco {
+.player {
   position: relative;
-  height: var(--tela);
+  /* nunca maior que o vídeo original (564x720) nem que a tela */
+  /* cabe inteiro na tela junto com o menu e o rótulo */
+  width: min(100%, 564px, calc((var(--tela) - var(--menu) - 9rem) * 564 / 720));
+  aspect-ratio: 564 / 720;
+  border: 1px solid var(--linha);
+  border-radius: 18px;
   overflow: hidden;
+  background: #000;
+  box-shadow: 0 40px 90px -40px color-mix(in srgb, var(--luz) 60%, transparent);
 }
 
-.palco-foto {
+.player-video {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 30%;
 }
 
-.palco::after {
-  content: "";
+.player-grande {
   position: absolute;
-  inset: auto 0 0 0;
-  height: 40%;
-  background: linear-gradient(to top, var(--carvao) 20%, transparent);
+  left: 50%;
+  /* mais embaixo, sobre as pernas: rosto e mãos ficam livres */
+  top: 78%;
+  translate: -50% -50%;
+  min-height: 64px;
+  padding: 0.6em 1.6em;
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 900;
+  font-size: 1.9rem;
+  box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.6);
+  transition: opacity 0.35s var(--suave), transform 0.25s var(--suave);
+}
+
+.player[data-estado="som"] .player-grande {
+  opacity: 0;
   pointer-events: none;
 }
 
-.contato {
+.player-barra {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 1;
-  padding: 0 4vw 6vh;
+  inset: auto 0 0 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 2.5rem 0.9rem 0.9rem;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent);
 }
 
-.botao {
-  display: inline-block;
-  padding: 0.25em 0.7em 0.3em;
-  background: var(--laranja);
-  color: var(--carvao);
+.player-barra button {
+  flex: none;
+  min-height: 36px;
+  padding: 0.35rem 0.85rem;
+  border: 1px solid rgba(221, 212, 194, 0.45);
+  border-radius: 999px;
+  background: rgba(36, 40, 35, 0.5);
+  color: var(--creme);
+  font: 500 0.85rem/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition: opacity 0.35s var(--suave);
+}
+
+/* na prévia muda, só a barra de progresso aparece */
+.player[data-estado="previa"] .player-barra button {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.player-progresso {
+  --p: 0%;
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.player-progresso::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--creme) var(--p), rgba(221, 212, 194, 0.28) var(--p));
+}
+
+.player-progresso::-moz-range-track {
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--creme) var(--p), rgba(221, 212, 194, 0.28) var(--p));
+}
+
+.player-progresso::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 13px;
+  height: 13px;
+  margin-top: -5px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--creme);
+}
+
+.player-progresso::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--creme);
+}
+
+/* 4. Frase: as palavras acendem conforme a pessoa desce */
+
+.frase { position: relative; }
+
+.frase-palco {
+  display: grid;
+  place-items: center;
+  min-height: 70vh;
+  padding: 10vh 6vw;
+}
+
+.frase p {
+  max-width: 13ch;
+  margin: 0;
   font-family: "Fraunces", Georgia, serif;
   font-weight: 900;
-  font-size: clamp(2.5rem, 12vw, 4.5rem);
-  line-height: 1;
-  text-decoration: none;
+  font-size: clamp(2.6rem, 11.5vw, 7.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
 }
 
-.contato ul {
-  list-style: none;
-  margin: 1.25rem 0 0;
+.frase span { transition: opacity 0.5s var(--suave), color 0.5s var(--suave); }
+
+/* só escurece as palavras quando o JavaScript está pronto para acendê-las */
+.js .frase { height: 220vh; }
+
+.js .frase-palco {
+  position: sticky;
+  top: 0;
+  height: var(--tela);
+  min-height: 0;
+  padding-top: var(--menu);
+}
+
+.js .frase span { opacity: 0.14; }
+.js .frase span.acesa { opacity: 1; }
+
+/* 5. Galeria de arrastar */
+
+.galeria {
+  --altura: min(76vw, calc(var(--tela) * 0.6), 560px);
+  padding: 6vh 0 12vh;
+  background: radial-gradient(90% 70% at 50% 58%, color-mix(in srgb, var(--luz-galeria) 30%, transparent), transparent 72%);
+  transition: --luz-galeria 1s var(--suave);
+}
+
+.galeria .rotulo { padding: 0 5vw; text-align: center; }
+
+.trilho {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  padding: 2vh calc(50% - var(--altura) / 2);
+  scrollbar-width: none;
+  cursor: grab;
+  outline-offset: -2px;
+}
+
+.trilho::-webkit-scrollbar { display: none; }
+
+.trilho.arrastando { cursor: grabbing; scroll-snap-type: none; }
+.trilho.arrastando img { pointer-events: none; }
+
+.slide {
+  flex: none;
+  margin: 0;
+  scroll-snap-align: center;
+  transform: scale(0.8);
+  opacity: 0.45;
+  transition: transform 0.6s var(--suave), opacity 0.6s var(--suave);
+}
+
+.slide.ativa { transform: scale(1); opacity: 1; }
+
+.slide img {
+  height: var(--altura);
+  width: auto;
+  border: 1px solid var(--linha);
+  border-radius: 14px;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* 6. Shows */
+
+.shows {
+  position: relative;
+  padding-bottom: 10vh;
+}
+
+.shows-foto {
+  position: relative;
+  height: calc(var(--tela) * 0.8);
+  overflow: hidden;
+}
+
+.shows-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 28%;
+}
+
+/* luz azul vinda de cima e chão escuro para o painel */
+.shows-foto::before,
+.shows-foto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.shows-foto::before {
+  background: radial-gradient(90% 60% at 50% 0%, rgba(79, 134, 217, 0.4), transparent 70%);
+  mix-blend-mode: screen;
+}
+
+.shows-foto::after {
+  top: auto;
+  height: 40%;
+  background: linear-gradient(to top, var(--carvao) 10%, transparent);
+}
+
+.painel {
+  position: relative;
+  display: grid;
+  gap: 1rem;
+  width: min(92vw, 440px);
+  margin: -20vh auto 0;
+  padding: 1.5rem;
+  border: 1px solid var(--linha);
+  border-radius: 20px;
+  background: var(--vidro);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow: 0 30px 80px -30px rgba(79, 134, 217, 0.45);
+}
+
+.painel .rotulo { margin-bottom: 0.25rem; }
+
+.painel label {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  opacity: 0.95;
+}
+
+.painel input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid rgba(221, 212, 194, 0.24);
+  border-radius: 12px;
+  background: rgba(221, 212, 194, 0.05);
+  color: var(--creme);
+  font: 1rem/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: dark;
+  transition: border-color 0.25s, background-color 0.25s;
+}
+
+.painel input:focus {
+  outline: none;
+  border-color: var(--creme);
+  background: rgba(221, 212, 194, 0.09);
+}
+
+.painel .botao { margin-top: 0.5rem; width: 100%; }
+
+/* Rodapé */
+
+.rodape {
+  padding: 3rem 5vw max(3rem, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--linha);
+  font-size: 0.9rem;
+}
+
+.rodape ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 0 0 1rem;
   padding: 0;
+  list-style: none;
 }
 
-.contato li + li { margin-top: 0.4rem; }
+.rodape a { text-underline-offset: 0.2em; overflow-wrap: anywhere; }
 
-.contato ul a {
-  font-size: 1.05rem;
-  text-underline-offset: 0.2em;
-  overflow-wrap: anywhere;
-}
+.rodape p { margin: 0; opacity: 0.65; font-size: 0.8rem; }
 
-footer {
-  padding: 2rem 4vw 3rem;
-  font-size: 0.875rem;
-  opacity: 0.8;
-}
-
-footer p { margin: 0; }
-
-/* Computador: foto de um lado, nome ou contato do outro */
+/* Computador: foto de um lado, texto do outro */
 
 @media (min-width: 900px) and (min-aspect-ratio: 5/4) {
 
-  .abertura {
-    display: flex;
-    align-items: flex-end;
-  }
+  .abertura { display: flex; align-items: flex-end; }
 
   .abertura-foto {
-    width: auto;
-    height: 100%;
-    max-width: none;
+    position: relative;
+    inset: auto;
     flex: none;
-  }
-
-  .abertura::after { display: none; }
-
-  .nome {
-    position: static;
-    padding: 0 0 6vh 0;
-    /* o nome ocupa o espaço que sobra ao lado da foto (foto = 80% da altura) */
-    font-size: min(calc((100vw - 0.8 * var(--tela)) / 4.9), 24vh);
-  }
-
-  .retratos {
-    grid-template-columns: repeat(2, minmax(0, 720px));
-    justify-content: center;
-    gap: 2rem;
-  }
-
-  .palco {
-    display: flex;
-    flex-direction: row-reverse;
-    align-items: flex-end;
-  }
-
-  .palco-foto {
-    width: auto;
     height: 100%;
-    max-width: none;
-    flex: none;
+    aspect-ratio: 1500 / 1875;
   }
 
-  .palco::after { display: none; }
+  .abertura-foto img { object-position: 50% 50%; transform-origin: 50% 40%; }
 
-  .contato {
+  .abertura-foto::after { display: none; }
+
+  .abertura-texto {
     position: static;
     flex: 1;
-    padding: 0 3rem 8vh 4vw;
-    text-align: right;
+    min-width: 0;
+    padding: 0 0 8vh 0;
   }
 
-  .botao { font-size: clamp(3rem, 7vw, 7rem); }
+  .nome {
+    font-size: min(calc((100vw - 0.8 * var(--tela)) / 4.9), 24vh);
+    margin-bottom: 1.5rem;
+  }
 
-  .contato ul a { font-size: 1.25rem; }
+  .acoes { padding-left: 0.6vw; }
+
+  .galeria { --altura: min(calc(var(--tela) * 0.62), 560px); }
+
+  .shows {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    padding-bottom: 0;
+  }
+
+  .shows-foto {
+    flex: none;
+    height: var(--tela);
+    aspect-ratio: 1280 / 1920;
+  }
+
+  .shows-foto img { object-position: 50% 50%; }
+
+  .shows-foto::after { display: none; }
+
+  .painel {
+    flex: 1;
+    max-width: 440px;
+    margin: 0 4vw 0 auto;
+  }
+}
+
+/* Movimento reduzido: tudo parado, frase toda acesa */
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  :root, .galeria { transition: none; }
+  .abertura-foto img, .ambar { animation: none; }
+  .ambar { transform: translate(-6%, -10%); }
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+  .js .frase { height: auto; }
+  .js .frase-palco { position: static; height: auto; min-height: 70vh; }
+  .js .frase span { opacity: 1; }
 }
