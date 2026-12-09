@@ -136,16 +136,13 @@ const frase = document.querySelector(".frase");
 const palavras = [...frase.querySelectorAll("span")];
 
 function acenderPalavras() {
-  if (parado.matches) {
-    palavras.forEach((p) => p.classList.add("acesa"));
-    return;
-  }
   const caixa = frase.getBoundingClientRect();
-  const percurso = caixa.height - innerHeight;           // quanto dá para descer dentro da seção
-  const andado = Math.min(Math.max(-caixa.top, 0), percurso);
-  const fracao = percurso > 0 ? andado / (percurso * 0.85) : 1;
-  const acesas = Math.ceil(fracao * palavras.length);
-  palavras.forEach((p, i) => p.classList.toggle("acesa", i < acesas));
+  const inicio = innerHeight * 0.8;               // a frase começa a entrar
+  const fim = (innerHeight - caixa.height) / 2;   // a frase chega ao meio da tela
+  const p = parado.matches ? 1 : Math.min(Math.max((inicio - caixa.top) / (inicio - fim), 0), 1);
+  frase.style.setProperty("--p", p.toFixed(3));
+  const acesas = Math.ceil(((p - 0.3) / 0.6) * palavras.length);
+  palavras.forEach((palavra, i) => palavra.classList.toggle("acesa", i < acesas));
 }
 
 /* ---------- Galeria: a foto do centro cresce e dá a luz da seção ---------- */

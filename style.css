@@ -366,42 +366,65 @@ header, main, footer { position: relative; z-index: 1; }
   background: var(--creme);
 }
 
-/* 4. Frase: as palavras acendem conforme a pessoa desce */
+/* 4. Frase: as luzes das fotos se juntam dentro das letras */
 
-.frase { position: relative; }
+.frase { --p: 0; position: relative; overflow: hidden; isolation: isolate; }
 
 .frase-palco {
   display: grid;
   place-items: center;
-  min-height: 70vh;
+  min-height: calc(var(--tela) * 0.8);
   padding: 10vh 6vw;
 }
 
 .frase p {
-  max-width: 13ch;
+  max-width: 10.5ch;
   margin: 0;
+  padding: 0.06em 0.04em 0.16em;
   font-family: "Fraunces", Georgia, serif;
   font-weight: 900;
-  font-size: clamp(2.6rem, 11.5vw, 7.5rem);
+  font-size: clamp(3.1rem, 15.5vw, 8.5rem);
   line-height: 0.98;
   letter-spacing: -0.02em;
+  background-color: #F2C27A;
+  background-image:
+    radial-gradient(circle at calc(0% + var(--p) * 18%) 0%, #FFB238 12%, transparent 58%),
+    radial-gradient(circle at calc(100% - var(--p) * 10%) 12%, #FF6B4A 12%, transparent 56%),
+    radial-gradient(circle at calc(0% + var(--p) * 12%) 100%, #A6A2FF 14%, transparent 60%),
+    radial-gradient(circle at calc(100% - var(--p) * 18%) 100%, #45E288 14%, transparent 60%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
-.frase span { transition: opacity 0.5s var(--suave), color 0.5s var(--suave); }
+.frase span { transition: color 0.5s var(--suave); }
+.js .frase span { color: #3B4039; }
+.js .frase span.acesa { color: transparent; }
 
-/* só escurece as palavras quando o JavaScript está pronto para acendê-las */
-.js .frase { height: 220vh; }
-
-.js .frase-palco {
-  position: sticky;
-  top: 0;
-  height: var(--tela);
-  min-height: 0;
-  padding-top: var(--menu);
+.frase-luzes {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+  mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
 }
 
-.js .frase span { opacity: 0.14; }
-.js .frase span.acesa { opacity: 1; }
+.frase-luzes i {
+  --t: max(110vw, 80vh);
+  position: absolute;
+  left: calc(50% - var(--t) / 2);
+  top: calc(50% - var(--t) / 2);
+  width: var(--t);
+  height: var(--t);
+  background: radial-gradient(closest-side, var(--c), transparent);
+  opacity: calc(0.12 + var(--p) * 0.16);
+  transform: translate(calc(var(--x) * (1 - var(--p) * 0.6)), calc(var(--y) * (1 - var(--p) * 0.6)));
+}
+
+.frase-luzes i:nth-child(1) { --c: #FFB238; --x: -70%; --y: -40%; }
+.frase-luzes i:nth-child(2) { --c: #FF4B2E; --x: 70%; --y: -40%; }
+.frase-luzes i:nth-child(3) { --c: #5F65CD; --x: -70%; --y: 40%; }
+.frase-luzes i:nth-child(4) { --c: #1CCD5B; --x: 70%; --y: 40%; }
 
 /* 5. Galeria de arrastar */
 
@@ -630,15 +653,6 @@ header, main, footer { position: relative; z-index: 1; }
 @media not all and (min-width: 900px) and (min-aspect-ratio: 5/4) {
   .ouvir { padding-bottom: 3vh; }
 
-  /* a frase fica numa faixa mais baixa no meio da tela, sem sobra em cima e embaixo */
-  .js .frase { height: calc(var(--tela) * 1.6); }
-
-  .js .frase-palco {
-    top: calc(var(--tela) * 0.27);
-    height: calc(var(--tela) * 0.46);
-    padding: 0 6vw;
-  }
-
   .galeria { padding-top: 3vh; }
 }
 
@@ -706,9 +720,6 @@ header, main, footer { position: relative; z-index: 1; }
   .abertura-foto img, .ambar { animation: none; }
   .ambar { transform: translate(-6%, -10%); }
   *, *::before, *::after { transition-duration: 0.01ms !important; }
-  .js .frase { height: auto; }
-  .js .frase-palco { position: static; height: auto; min-height: 70vh; }
-  .js .frase span { opacity: 1; }
   /* Shows: foto continua presa, sem aproximação */
   .shows { --zoom: 1 !important; }
   .shows-zoom { transform: none; will-change: auto; }
