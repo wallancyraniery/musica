@@ -275,14 +275,28 @@ pedido.addEventListener("submit", (e) => {
   window.open(url, "_blank", "noopener");
 });
 
+/* ---------- Shows: a foto se aproxima enquanto o painel sobe ---------- */
+
+const shows = document.getElementById("shows");
+
+function aproximarPlateia() {
+  if (parado.matches) { shows.style.setProperty("--zoom", "1"); return; }
+  const caixa = shows.getBoundingClientRect();
+  const percurso = caixa.height - innerHeight;          // quanto a foto fica presa
+  const andado = Math.min(Math.max(-caixa.top, 0), Math.max(percurso, 0));
+  const fracao = percurso > 0 ? andado / percurso : 0;
+  shows.style.setProperty("--zoom", (1 + 0.3 * fracao).toFixed(4));
+}
+
 /* ---------- Rolagem: uma leitura por quadro ---------- */
 
 let esperaRolagem = 0;
 function aoRolar() {
   cancelAnimationFrame(esperaRolagem);
-  esperaRolagem = requestAnimationFrame(acenderPalavras);
+  esperaRolagem = requestAnimationFrame(() => { acenderPalavras(); aproximarPlateia(); });
 }
 addEventListener("scroll", aoRolar, { passive: true });
 addEventListener("resize", aoRolar);
-parado.addEventListener("change", () => { acenderPalavras(); tocarPrevia(); });
+parado.addEventListener("change", () => { acenderPalavras(); aproximarPlateia(); tocarPrevia(); });
 acenderPalavras();
+aproximarPlateia();

@@ -464,93 +464,145 @@ header, main, footer { position: relative; z-index: 1; }
   opacity: 0.8;
 }
 
-/* 6. Shows */
+/* 6. Shows: a pessoa fecha o show de dentro da plateia */
 
 .shows {
   position: relative;
-  padding-bottom: 10vh;
+  /* zoom de 1 a 1.3, controlado pelo script.js conforme o painel sobe */
+  --zoom: 1;
+  /* onde Wallancy está na tela (centro e tamanho da área sem desfoque) */
+  --nitido-x: 51%;
+  --nitido-y: 57%;
+  --nitido-w: 40%;
+  --nitido-h: 38%;
+  --desfoque-ate: 52%;
 }
 
-/* no celular a foto aparece inteira (proporção dela, 4:5): nada cortado dos lados */
-.shows-foto {
-  position: relative;
-  aspect-ratio: 1440 / 1800;
+/* fundo preso em tela cheia: fica até o fim da seção, e o formulário passa por cima */
+.shows-fundo {
+  position: sticky;
+  top: 0;
+  height: var(--tela);              /* svh: a barra do iPhone não faz a foto pular */
   overflow: hidden;
 }
 
-.shows-foto img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.shows-zoom {
+  position: absolute;
+  inset: 0;
+  transform: scale(var(--zoom));
+  transform-origin: 50% 100%;       /* aproxima a partir de baixo, como quem entra na plateia */
+  will-change: transform;
 }
 
-/* luz verde vinda de cima e chão escuro para o painel */
-.shows-foto::before,
-.shows-foto::after {
+.shows-zoom img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+
+/* desfoque só embaixo, no público, com um buraco nítido onde Wallancy está */
+.shows-desfocada {
+  filter: blur(7px) brightness(0.85);
+  -webkit-mask-image:
+    linear-gradient(to top, #000 0%, #000 calc(var(--desfoque-ate) - 10%), transparent calc(var(--desfoque-ate) + 6%)),
+    radial-gradient(ellipse var(--nitido-w) var(--nitido-h) at var(--nitido-x) var(--nitido-y), transparent 65%, #000 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to top, #000 0%, #000 calc(var(--desfoque-ate) - 10%), transparent calc(var(--desfoque-ate) + 6%)),
+    radial-gradient(ellipse var(--nitido-w) var(--nitido-h) at var(--nitido-x) var(--nitido-y), transparent 65%, #000 100%);
+  mask-composite: intersect;
+}
+
+/* luz verde vinda de cima */
+.shows-fundo::after {
   content: "";
   position: absolute;
   inset: 0;
+  background: radial-gradient(90% 55% at 50% 0%, rgba(28, 205, 91, 0.26), transparent 70%);
+  mix-blend-mode: screen;
   pointer-events: none;
 }
 
-.shows-foto::before {
-  background: radial-gradient(90% 60% at 50% 0%, rgba(28, 205, 91, 0.28), transparent 70%);
-  mix-blend-mode: screen;
+/* o painel começa quase fora da tela e sobe; o fim da seção coincide com o fim da foto */
+.shows-conteudo {
+  position: relative;
+  z-index: 1;
+  /* sobe uma tela para ficar por cima da foto; a foto mantém a altura dela
+     e por isso solta exatamente no fim da seção, antes do rodapé */
+  margin-top: calc(var(--tela) * -1);
+  padding: calc(var(--tela) * 0.9) 4vw max(1rem, env(safe-area-inset-bottom));
 }
 
-/* escurece só a faixa de baixo (corpos do público), abaixo do violão */
-.shows-foto::after {
-  top: auto;
-  height: 18%;
-  background: linear-gradient(to top, var(--carvao) 15%, transparent);
-}
-
+/* vidro: deixa ver a foto, mas o desfoque e o tom escuro garantem a leitura */
 .painel {
   position: relative;
   display: grid;
-  gap: 1rem;
-  width: min(92vw, 440px);
-  /* sobe só sobre os últimos ~12% da foto (125vw de altura): rosto, violão e cabeças ficam livres */
-  margin: -15vw auto 0;
-  padding: 1.5rem;
-  border: 1px solid var(--linha);
+  gap: 0.9rem;
+  width: min(100%, 440px);
+  margin: 0 auto;
+  padding: 1.4rem;
+  border: 1px solid rgba(221, 212, 194, 0.22);
   border-radius: 20px;
-  background: var(--vidro);
-  -webkit-backdrop-filter: blur(18px) saturate(1.3);
-  backdrop-filter: blur(18px) saturate(1.3);
-  box-shadow: 0 30px 80px -30px rgba(28, 205, 91, 0.4);
+  background: rgba(36, 40, 35, 0.34);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  backdrop-filter: blur(22px) saturate(1.4);
+  box-shadow: 0 30px 80px -30px rgba(28, 205, 91, 0.4), inset 0 1px 0 rgba(221, 212, 194, 0.08);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
 }
 
-.painel .rotulo { margin-bottom: 0.25rem; }
+.painel .rotulo { margin-bottom: 0.15rem; opacity: 0.85; }
 
 .painel label {
   display: grid;
   gap: 0.35rem;
+  min-width: 0;
   font-size: 0.8rem;
   letter-spacing: 0.04em;
-  opacity: 0.95;
 }
 
 .painel input {
+  display: block;
   width: 100%;
-  min-height: 46px;
-  padding: 0.6rem 0.8rem;
-  border: 1px solid rgba(221, 212, 194, 0.24);
+  min-width: 0;
+  max-width: 100%;
+  height: 46px;
+  margin: 0;
+  padding: 0 0.8rem;
+  border: 1px solid rgba(221, 212, 194, 0.3);
   border-radius: 12px;
-  background: rgba(221, 212, 194, 0.05);
+  background: rgba(36, 40, 35, 0.5);
   color: var(--creme);
   font: 1rem/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color-scheme: dark;
+  text-shadow: none;
   transition: border-color 0.25s, background-color 0.25s;
+}
+
+/* iPhone: o campo de data tinha largura própria e passava da borda */
+.painel input[type="date"] {
+  -webkit-appearance: none;
+  appearance: none;
+  min-width: 0;
+  max-width: 100%;
+  line-height: 46px;
+}
+
+.painel input[type="date"]::-webkit-date-and-time-value {
+  text-align: left;
+  margin: 0;
 }
 
 .painel input:focus {
   outline: none;
   border-color: var(--creme);
-  background: rgba(221, 212, 194, 0.09);
+  background: rgba(36, 40, 35, 0.65);
 }
 
-.painel .botao { margin-top: 0.5rem; width: 100%; }
+.painel .botao { margin-top: 0.4rem; width: 100%; text-shadow: none; }
 
 /* Rodapé */
 
@@ -624,27 +676,25 @@ header, main, footer { position: relative; z-index: 1; }
 
   .galeria { --altura: min(calc(var(--tela) * 0.62), 560px); }
 
+  /* foto de ponta a ponta; o recorte mostra rosto, violão e as cabeças de cima */
   .shows {
-    display: flex;
-    flex-direction: row-reverse;
-    align-items: center;
-    padding-bottom: 0;
+    --nitido-x: 51%;
+    --nitido-y: 92%;
+    --nitido-w: 27%;
+    --nitido-h: 80%;
+    --desfoque-ate: 36%;
   }
 
-  .shows-foto {
-    flex: none;
-    height: var(--tela);
-    aspect-ratio: 1440 / 1800;
-  }
+  .shows-zoom img { object-position: 50% 30%; }
 
-  .shows-foto img { object-position: 50% 50%; }
+  /* a aproximação puxa para a esquerda, longe do painel */
+  .shows-zoom { transform-origin: 75% 100%; }
 
-  .shows-foto::after { display: none; }
+  .shows-conteudo { padding-right: 3vw; padding-left: 3vw; }
 
   .painel {
-    flex: 1;
-    max-width: 440px;
-    margin: 0 4vw 0 auto;
+    width: 380px;
+    margin: 0 0 0 auto;
   }
 }
 
@@ -659,4 +709,7 @@ header, main, footer { position: relative; z-index: 1; }
   .js .frase { height: auto; }
   .js .frase-palco { position: static; height: auto; min-height: 70vh; }
   .js .frase span { opacity: 1; }
+  /* Shows: foto continua presa, sem aproximação */
+  .shows { --zoom: 1 !important; }
+  .shows-zoom { transform: none; will-change: auto; }
 }

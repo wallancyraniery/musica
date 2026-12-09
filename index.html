@@ -106,10 +106,17 @@
     </section>
 
     <section class="shows" id="shows" data-luz="#1CCD5B" aria-labelledby="titulo-shows">
-      <div class="shows-foto">
-        <img src="midia/publico.jpg" width="1440" height="1800" loading="lazy"
-             alt="Público de costas assistindo Wallancy Raniery cantar e tocar violão sob luz verde">
+      <!-- fundo preso: a foto fica até o fim da seção e se aproxima enquanto o painel sobe -->
+      <div class="shows-fundo">
+        <div class="shows-zoom">
+          <img class="shows-nitida" src="midia/publico.jpg" width="1440" height="1800" loading="lazy"
+               alt="Público de costas assistindo Wallancy Raniery cantar e tocar violão sob luz verde">
+          <!-- cópia desfocada só sobre o público; a máscara deixa Wallancy nítido -->
+          <img class="shows-desfocada" src="midia/publico.jpg" width="1440" height="1800" loading="lazy"
+               alt="" aria-hidden="true">
+        </div>
       </div>
+      <div class="shows-conteudo">
       <form class="painel" id="pedido" action="https://wa.me/5535984053745" method="get" target="_blank">
         <h2 class="rotulo" id="titulo-shows">Shows</h2>
         <label>Data
@@ -123,6 +130,7 @@
         </label>
         <button class="botao" type="submit">Chamar para tocar</button>
       </form>
+      </div>
     </section>
 
   </main>
